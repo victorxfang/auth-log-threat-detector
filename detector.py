@@ -1,14 +1,15 @@
-﻿"""Offline authentication log triage."""
+"""Offline authentication log triage."""
 import argparse
 import csv
 import ipaddress
 import json
 import re
+import sys
 from collections import Counter, deque
 from datetime import datetime, timezone
 from pathlib import Path
 
-PASSWORD = re.compile(r"sshd(?:\[\d+\])?: (Failed|Accepted) (?:password|publickey|keyboard-interactive(?:/pam)?) for (?:invalid user )?(\S+) from (\S+) port \d+")
+PASSWORD = re.compile(r"^(?:[A-Za-z]{3} +\d{1,2} \d{2}:\d{2}:\d{2}|\S+) \S+ sshd(?:\[\d+\])?: (Failed|Accepted) (password|publickey|keyboard-interactive(?:/pam)?) for (?:invalid user )?(\S+) from (\S+) port \d+")
 RULES = {
     "T1110.001": ("medium", "Review failed accounts and confirm the source with their owners."),
     "T1110.003": ("high", "Check targeted accounts for related activity and verify MFA coverage."),
@@ -61,7 +62,9 @@ def analyze(path, year, window, failures, users):
                     match = PASSWORD.search(raw)
                     if not match:
                         raise ValueError
-                    action, user, address = match.groups()
+                    action, method, user, address = match.groups()
+                    if action == "Failed" and method == "publickey":
+                        raise ValueError
                     ok = action == "Accepted"
                     parts = raw.split()
                     if parts[0].isalpha():
@@ -138,6 +141,7 @@ def main():
     if min(args.window, args.failures, args.users) < 1 or not 1 <= args.year <= 9999:
         parser.error("thresholds must be positive and year must be 1 through 9999")
     report = analyze(args.input, args.year, args.window, args.failures, args.users)
+    sys.stdout.reconfigure(errors="backslashreplace")
     print(summary(report))
     if args.json:
         args.json.write_text(json.dumps(report, indent=2), encoding="utf-8")
