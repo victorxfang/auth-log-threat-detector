@@ -33,3 +33,19 @@ class DetectorTests(unittest.TestCase):
         self.assertEqual([a["rule"] for a in r["alerts"]], ["T1110.001"])
         self.assertIn(r"aa\*bb", summary(r, True))
         self.assertNotIn("\x1b", summary(r))
+
+    def test_windows_alerts_keep_sources_separate(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.csv"
+            path.write_text(
+                "TimeCreated,EventID,TargetUserName,IpAddress\n"
+                "2025-03-01T00:00:00Z,4625,one,192.0.2.1\n"
+                "2025-03-01T00:00:01Z,4625,two,192.0.2.1\n"
+                "2025-03-01T00:00:02Z,4624,three,192.0.2.2\n"
+                "2025-03-01T02:00:03+02:00,4624,three,192.0.2.1\n",
+                encoding="utf-8")
+            report = analyze(path, 2025, 30, 2, 2)
+        self.assertEqual([a["rule"] for a in report["alerts"]],
+                         ["T1110.001", "T1110.003", "T1078"])
+        success = report["alerts"][-1]
+        self.assertEqual((success["ip"], success["login_user"]), ("192.0.2.1", "three"))
