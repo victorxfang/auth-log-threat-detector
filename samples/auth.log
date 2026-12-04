@@ -1,0 +1,5 @@
+﻿Dec 31 23:59:40 sample sshd[10]: Failed password for operator from 198.51.100.7 port 5001 ssh2
+Dec 31 23:59:48 sample sshd[11]: Failed password for analyst from 198.51.100.7 port 5002 ssh2
+Jan  1 00:00:01 sample sshd[12]: Failed password for guest from 198.51.100.7 port 5003 ssh2
+Jan  1 00:00:02 sample sshd[13]: Accepted password for guest from 198.51.100.7 port 5004 ssh2
+2026-01-01T00:02:00Z sample sshd[14]: Accepted publickey for operator from 192.0.2.8 port 5010 ssh2
