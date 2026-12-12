@@ -117,6 +117,21 @@ class RuleThresholdTests(unittest.TestCase):
         self.assertEqual((report["parsed"], report["skipped"]), (1, 1))
 
 
+class PowerShellExportTests(unittest.TestCase):
+    def test_export_csv_quoting_7_digit_fractions_and_local_logons(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "events.csv"
+            path.write_text(
+                '"TimeCreated","EventID","TargetUserName","IpAddress"\r\n'
+                '"2026-12-11T19:00:00.1234567Z","4625","admin","10.0.0.5"\r\n'
+                '"2026-12-11T19:00:01.7654321Z","4625","admin","10.0.0.5"\r\n'
+                '"2026-12-11T19:00:02.0000000Z","4624","SYSTEM","-"\r\n',
+                encoding="ascii")
+            report = analyze(path, 2026, 60, 2, 9)
+        self.assertEqual((report["parsed"], report["skipped"]), (2, 1))
+        self.assertEqual(rules(report), ["T1110.001"])
+
+
 class SshFormatTests(unittest.TestCase):
     def analyze_lines(self, *lines, **thresholds):
         with tempfile.TemporaryDirectory() as tmp:
