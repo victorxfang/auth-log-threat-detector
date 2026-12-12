@@ -1,6 +1,11 @@
-﻿# Log threat detector
+# Auth Log Threat Detector
 
-An offline Python 3.12 command-line tool for triaging authentication records. It shows which accounts a source tried, when the attempts happened, and whether a login followed. The samples are synthetic and use documentation IP addresses.
+[![CI](https://github.com/victorxfang/auth-log-threat-detector/actions/workflows/ci.yml/badge.svg)](https://github.com/victorxfang/auth-log-threat-detector/actions/workflows/ci.yml)
+![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)
+![MITRE ATT&CK T1110](https://img.shields.io/badge/MITRE%20ATT%26CK-T1110-red)
+[![License: MIT](https://img.shields.io/badge/license-MIT-lightgrey)](LICENSE)
+
+An offline Python 3.11+ command-line tool for triaging authentication records. It shows which accounts a source tried, when the attempts happened, and whether a login followed. The samples are synthetic and use documentation IP addresses.
 
 ## Run the samples
 
